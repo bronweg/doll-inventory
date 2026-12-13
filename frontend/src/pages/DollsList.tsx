@@ -20,7 +20,7 @@ export function DollsList() {
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [containerName, setContainerName] = useState<string>('');
   const [containerPhoto, setContainerPhoto] = useState<string | null>(null);
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Sync search query from URL params
   useEffect(() => {
