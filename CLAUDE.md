@@ -38,7 +38,7 @@ User-facing strings live in `frontend/src/i18n/{en,he,ru}.json`. **Any new or re
 
 ## Testing
 
-There is no real test suite — `test_backend.sh` only checks Python syntax. This is an experimental project; do not propose adding pytest / eslint / mypy / prettier setups unless explicitly asked. Verify changes by running the stack and exercising the feature.
+The backend has a small pytest smoke suite in `backend/tests/` (startup and migrations, doll CRUD, multipart photo upload), run from `backend/` with `pip install -r requirements-dev.txt && pytest`. The frontend has no unit tests; `npx tsc --noEmit`, `npm run build` and `node scripts/check-locales.mjs` (in `frontend/`) are its checks. Keep the suite small: do not propose eslint / mypy / prettier setups or a broad test framework unless explicitly asked. For behaviour the smoke tests do not cover, verify by running the stack and exercising the feature.
 
 ## Git
 
@@ -46,4 +46,6 @@ There is no real test suite — `test_backend.sh` only checks Python syntax. Thi
 
 ## CI
 
-`.github/workflows/docker-images.yml` builds both service images on push to `main` and version tags, publishing to `ghcr.io/bronweg/doll-inventory-{backend,frontend}`.
+`.github/workflows/docker-images.yml` builds both service images on push to `main` and version tags, publishing to `ghcr.io/bronweg/doll-inventory-{backend,frontend}`; on pull requests it builds them without pushing.
+
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main`: the backend job (`pip check`, ruff for syntax errors and undefined names, pytest) and the frontend job (`npm ci`, `tsc --noEmit`, build, locale check). Renovate automerges allowed dependency updates only when every check passes, so keep these green. The frontend installs from the committed `frontend/package-lock.json` (`npm ci`); update the lockfile together with `package.json`.
